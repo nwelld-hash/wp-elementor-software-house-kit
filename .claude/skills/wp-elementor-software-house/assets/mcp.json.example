@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "figma": {
+      "type": "http",
+      "url": "https://mcp.figma.com/mcp"
+    },
+    "wordpress": {
+      "command": "npx",
+      "args": ["-y", "@automattic/mcp-wordpress-remote@latest"],
+      "env": {
+        "WP_API_URL": "http://NOME-SITO.local/wp-json/mcp/mcp-adapter-default-server",
+        "WP_API_USERNAME": "UTENTE_ADMIN",
+        "WP_API_PASSWORD": "APPLICATION_PASSWORD"
+      }
+    }
+  }
+}

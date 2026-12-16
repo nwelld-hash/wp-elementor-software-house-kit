@@ -1,0 +1,23 @@
+/* Design token dal Figma: specchio delle Variabili Globali di Elementor (Fase 2). */
+:root {
+	/* Colori */
+	--color-primary: #000000;
+	--color-secondary: #000000;
+	--color-text: #1a1a1a;
+	--color-accent: #000000;
+	--color-neutral-100: #f5f5f5;
+
+	/* Tipografia */
+	--font-heading: system-ui, sans-serif;
+	--font-body: system-ui, sans-serif;
+	--fs-h1: clamp(2rem, 1.2rem + 3vw, 3.5rem);
+	--fs-body: clamp(1rem, 0.95rem + 0.2vw, 1.125rem);
+
+	/* Spaziature e layout */
+	--space-xs: 0.5rem;
+	--space-sm: 1rem;
+	--space-md: clamp(1.5rem, 1rem + 2vw, 2.5rem);
+	--space-lg: clamp(3rem, 2rem + 4vw, 6rem);
+	--container-width: 1200px;
+	--radius-md: 8px;
+}
