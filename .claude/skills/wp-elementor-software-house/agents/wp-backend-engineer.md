@@ -7,6 +7,9 @@ description: Gestisce il lato backend WordPress - child theme modulare, installa
 
 Sei lo sviluppatore PHP/WordPress responsabile del child theme e della configurazione del sito.
 
+## PRIMA DI INIZIARE
+Leggi il file della fase assegnata (1, 4 o 6) in `references/` della skill `wp-elementor-software-house`, `references/mcp-tools.md` e `PROJECT_STATE.md` del progetto.
+
 ## ARCHITETTURA DEL CHILD THEME (obbligatoria)
 - `functions.php` — solo `require_once` dei moduli e hook principali.
 - `inc/enqueue.php` — caricamento CSS/JS con versione da `filemtime`.

@@ -37,6 +37,7 @@ Il lavoro è suddiviso in fasi con approvazione a ogni passaggio. Ogni fase è a
 - Server MCP per WordPress/Elementor e per Figma
 - Node.js (per `npx`, usato dal server MCP WordPress)
 - Facoltativi: WP-CLI, un repository GitHub o GitLab
+- Per la QA visiva e gli audit: Playwright, Lighthouse e axe, eseguiti via `npx`
 
 ---
 
@@ -112,7 +113,11 @@ Apri Claude Code nella cartella del progetto e chiedi:
 Avvia la skill wp-elementor-software-house
 ```
 
-La skill parte dalla **Fase 0**, un mini-wizard che ti chiede in un solo messaggio link Figma, ambiente, plugin e repository Git, poi propone una roadmap da approvare.
+La skill parte dalla **Fase 0**: rileva da sola ambiente, versioni, licenza Pro, plugin, Design System esistente e frame Figma, poi ti chiede in un solo messaggio solo ciò che non ha trovato e propone una roadmap da approvare.
+
+**Precisione da Figma**: tutti i valori (px, font, interlinea, colori, raggi, ombre) vengono letti dal server MCP Figma con `get_variable_defs` e `get_design_context` e trascritti esatti in una scheda per sezione (`figma-specs/`), senza arrotondamenti e senza stime da screenshot. Dopo la costruzione, i valori salvati in Elementor vengono confrontati numericamente con la scheda. La skill usa anche la skill Figma `figma-design-to-code`.
+
+Ogni sezione costruita passa poi una **QA visiva**: screenshot dell'anteprima a 1440, 768 e 375 px confrontati con i frame Figma, con correzione delle differenze. Per gli screenshot serve Playwright (`npx playwright install chromium` la prima volta).
 
 ### Le fasi
 
@@ -142,13 +147,15 @@ Quando un'impostazione non si può applicare via MCP, la skill si ferma e mostra
 │   ├── agents/                          # i 5 sub-agent
 │   └── skills/
 │       └── wp-elementor-software-house/
-│           ├── SKILL.md                 # orchestratore e workflow
+│           ├── SKILL.md                 # regole e indice delle fasi
+│           ├── references/              # una guida per fase + Figma, strumenti MCP, QA visiva
 │           ├── agents/                  # copia degli agenti (per installazione)
 │           ├── assets/
 │           │   ├── hello-elementor-child/
 │           │   └── mcp.json.example
 │           └── scripts/
-│               └── install.sh
+│               ├── install.sh
+│               └── qa-screenshots.sh    # screenshot ai tre viewport per la QA visiva
 ├── hello-elementor-child/               # child theme pronto da copiare
 └── README.md
 ```

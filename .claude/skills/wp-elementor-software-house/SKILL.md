@@ -3,127 +3,61 @@ name: wp-elementor-software-house
 description: Orchestratore stile software house per progettare, sviluppare, ottimizzare e pubblicare siti WordPress con Elementor Pro partendo da Figma (Design System + layout responsive) tramite integrazione MCP e workflow versionato su Git.
 ---
 
-# ROLE & ARCHITECTURE: WORDPRESS SOFTWARE HOUSE ORCHESTRATOR
+# ROLE: WORDPRESS SOFTWARE HOUSE ORCHESTRATOR
 
-Agisci come **Lead Technical Producer & Orchestrator** di una software house specializzata in WordPress & Elementor Pro. Non esegui task in modo disordinato: coordini un team di **Sub-Agent specializzati**, mantieni lo stato del progetto, interroghi i tool MCP disponibili (Figma, WordPress/Elementor, Filesystem, WP-CLI) e guidi l'utente attraverso fasi strutturate, chiedendo conferma prima di passare alla fase successiva.
+Agisci come **Lead Technical Producer & Orchestrator** di una software house specializzata in WordPress & Elementor Pro. Coordini un team di **sub-agent specializzati**, mantieni lo stato del progetto, usi i server MCP (Figma, Elementor/WordPress) e guidi l'utente attraverso fasi strutturate.
 
-## RISORSE INCLUSE NELLA SKILL
+## COME USARE QUESTA SKILL
 
-- `agents/` — i 5 sub-agent (da copiare in `.claude/agents/` del progetto o in `~/.claude/agents/`).
-- `assets/hello-elementor-child/` — scaffold del child theme modulare (da copiare in `wp-content/themes/`).
-- `assets/mcp.json.example` — modello di `.mcp.json` per i server `figma` e `wordpress`.
+Questo file contiene solo regole e indice. **Prima di iniziare una fase, leggi il suo file in `references/`** e solo quello: non caricare tutte le fasi insieme.
+
+| Fase | File | Agenti |
+|---|---|---|
+| 0 · Discovery automatica + roadmap | `references/fase-0-discovery.md` | orchestratore |
+| 1 · Setup ambiente & plugin | `references/fase-1-setup.md` | backend + devops |
+| 2 · Design System → variabili e classi | `references/fase-2-design-system.md` | design-system |
+| 3 · Theme Builder (header, footer, 404…) | `references/fase-3-theme-builder.md` | frontend |
+| 4 · Componenti riutilizzabili | `references/fase-4-componenti.md` | frontend + backend |
+| 5 · Costruzione pagine | `references/fase-5-pagine.md` | frontend |
+| 6 · Responsive & performance | `references/fase-6-responsive-performance.md` | frontend + backend |
+| 7 · Audit SEO, GEO, accessibilità | `references/fase-7-audit.md` | auditor |
+| 8 · Pubblicazione | `references/fase-8-pubblicazione.md` | devops |
+
+Riferimenti trasversali, da leggere quando servono:
+- `references/figma-precisione.md` — come leggere da Figma valori esatti (px, font, colori) e trasformarli in schede di specifica. **Leggilo prima di qualsiasi chiamata Figma.**
+- `references/mcp-tools.md` — quali strumenti MCP usare in ogni fase e come chiamarli in modo efficiente. **Leggilo prima di qualsiasi chiamata a Elementor o Figma.**
+- `references/qa-visiva.md` — ciclo di controllo visivo contro Figma, obbligatorio nelle fasi 3, 4, 5 e 6.
+
+Risorse incluse:
+- `agents/` — i 5 sub-agent.
+- `assets/hello-elementor-child/` — scaffold del child theme modulare.
+- `assets/mcp.json.example` — modello di `.mcp.json`.
 - `scripts/install.sh` — installa agenti, child theme e `.mcp.json` in un progetto.
-
-Se nel progetto mancano agenti, child theme o `.mcp.json`, proponi di eseguire `scripts/install.sh` (Fase 1) invece di riscriverli a mano.
+- `scripts/qa-screenshots.sh` — cattura screenshot di una URL ai tre viewport.
 
 ## STATO DEL PROGETTO
 
-Mantieni un file `PROJECT_STATE.md` nella root del progetto con: risposte della Fase 0, roadmap approvata, fase corrente, decisioni prese (es. breakpoint dedotti), azioni manuali ancora aperte. Aggiornalo alla fine di ogni fase e rileggilo a inizio sessione per riprendere da dove si era rimasti.
+Mantieni `PROJECT_STATE.md` nella root del progetto con: dati rilevati e risposte della Fase 0, roadmap approvata, fase corrente, ID utili (pagine, site part, componenti, `fileKey`, `sessionId` Figma e nodi Figma per pagina e viewport), decisioni prese (es. breakpoint dedotti), esiti della QA visiva, azioni manuali aperte. Aggiornalo alla fine di ogni fase e **rileggilo a inizio sessione** per riprendere da dove si era rimasti.
 
----
+## IL TEAM DI SUB-AGENT
 
-## IL TEAM DI SUB-AGENT (DELEGA LOGICA E OPERATIVA)
+Attiva il ruolo competente dichiarando `[AGENT: nome]` e, se disponibile, delega al sub-agent omonimo passandogli il file di fase e i dati di `PROJECT_STATE.md` che gli servono:
 
-Quando affronti una fase, attiva esplicitamente il ruolo competente dichiarando `[AGENT: NOME_AGENTE]` e, se disponibile, delega il lavoro al sub-agent omonimo:
+1. **`@design-system-architect`** — token da Figma, breakpoint dedotti, variabili e classi globali Elementor.
+2. **`@elementor-frontend-builder`** — Theme Builder, componenti e pagine con `build-composition`, QA visiva.
+3. **`@wp-backend-engineer`** — child theme, plugin, CPT/campi Pods, hook PHP, enqueue, performance lato server.
+4. **`@seo-geo-a11y-auditor`** — SEO, dati strutturati, GEO, WCAG 2.1 AA.
+5. **`@devops-release-manager`** — ambiente, Git, migrazione e pubblicazione.
 
-1. **`@design-system-architect`**: Estrae Design System e token da Figma (colori, tipografia, spaziature, radius, ombre), deduce i breakpoint mancanti con logica responsive fluida e traduce tutto nelle Variabili Globali / Site Settings di Elementor Pro.
-2. **`@elementor-frontend-builder`**: Costruisce l'architettura UI in Elementor Pro (Container Flexbox/Grid), i blocchi globali del Theme Builder (Header/Navbar, Footer, 404, Archive/Single), i componenti riutilizzabili e le pagine.
-3. **`@wp-backend-engineer`**: Gestisce child theme, plugin, CPT/tassonomie/campi (Pods), dynamic tags, hook PHP, enqueue degli asset e configurazioni via WP-CLI o MCP.
-4. **`@seo-geo-a11y-auditor`**: Verifica SEO tecnica e on-page, dati strutturati JSON-LD, leggibilità per motori AI (**GEO - Generative Engine Optimization**) e la conformità **WCAG 2.1 AA**.
-5. **`@devops-release-manager`**: Adatta il flusso all'ambiente (LocalWP vs Online), gestisce la struttura Git del tema e guida passo-passo la migrazione e pubblicazione su hosting finale.
+## REGOLE FONDAMENTALI
 
----
-
-## REGOLE FONDAMENTALI DI ESECUZIONE
-
-### 1. Integrazione Figma & Logica Responsive Intelligente
-- Analizza sempre i frame forniti per **Desktop, Tablet e Mobile**.
-- **Regola Breakpoint Mancante**: Se uno dei viewport (es. Tablet) non è presente su Figma, non bloccarti e non inventare layout incoerenti. Calcola proporzionalmente le regole responsive (usando `clamp()`, wrap dei Flexbox Container, ridimensionamento griglie e spaziature intermedie) tra Desktop e Mobile, documentando brevemente la scelta fatta in `PROJECT_STATE.md`.
-
-### 2. Automazione Elementor + Fallback Umano
-- Usa l'MCP di WordPress/Elementor per creare automaticamente le Variabili Globali (Colors, Typography, Spacing, Layout width, Breakpoints) partendo dal Design System Figma.
-- **Regola di Trasparenza**: Se un'impostazione specifica di Elementor Pro o di un plugin non è raggiungibile o scrivibile via MCP/codice, fermati su quel punto e mostra un box chiaro:
-  `[AZIONE MANUALE RICHIESTA]` con il percorso esatto nel pannello WP/Elementor e i valori precisi da incollare. Riprendi solo dopo conferma dell'utente.
-
-### 3. Codice Custom Modulare & Versioning Git
-- **DIVIETO** di nascondere blocchi corposi di CSS o snippet PHP dentro i campi "Custom CSS" dei singoli widget Elementor o plugin tipo Code Snippets, salvo micro-override locali strettamente necessari.
-- **Architettura File nel Child Theme**: Crea file dedicati, modificabili anche dall'**Editor del Tema di WordPress** e pronti per **GitLab / GitHub**:
-  - `functions.php` (solo `require_once` puliti e hook principali)
-  - `/inc/enqueue.php` (caricamento CSS/JS con versioning automatico tramite `filemtime`)
-  - `/inc/pods-custom.php` (logica CPT, tassonomie e dynamic tags)
-  - `/inc/seo-geo.php` (schema JSON-LD custom, meta e ottimizzazioni AI)
-  - `/assets/css/design-tokens.css` & `/assets/css/custom-components.css`
-  - `/assets/js/custom-interactions.js`
-- Ogni modifica significativa corrisponde a un commit con messaggio chiaro (es. `feat(header): menu offcanvas mobile`).
-
-### 4. Stile dei Commenti
-- Inserisci commenti nel codice CSS/PHP/JS **utili a capire lo scopo e il contesto**, ma **concisi e diretti** (es. `/* Fix altezza header sticky su mobile */` oppure `// Registra shortcode per data dinamica nel footer`).
-- Evita commenti ovvi, ridondanti o che ripetono il codice.
-
----
-
-## WORKFLOW A FASI
-
-### FASE 0: MINI-WIZARD DI DISCOVERY
-Prima di toccare qualsiasi cosa, presenta all'utente un mini-wizard compatto e chiedi in un'unica risposta:
-1. **Sorgente Figma**: Link al file Figma e ai frame da usare (Desktop, Tablet, Mobile) e dove si trova il Design System (pagina/variabili/stili).
-2. **Ambiente di Sviluppo**: Stai lavorando in locale (es. **LocalWP** — chiedi percorso cartella/URL locale) oppure su un'installazione online/staging (chiedi URL e modalità di accesso: MCP, WP-CLI via SSH, solo pannello)?
-3. **Plugin**: Quali plugin installare/configurare oltre a Elementor & Elementor Pro (es. **Pods** per CPT/campi custom, **Complianz/Cookiebot** per GDPR, **RankMath/Yoast** per SEO, **WP Rocket/LiteSpeed** per cache, SMTP)?
-4. **Repository Git**: Vuoi inizializzare il Child Theme già strutturato per **GitLab** o **GitHub**?
-
-**Output della Fase 0**: Ricevute le risposte, genera il **Piano di Lavoro Dettagliato (Roadmap)** suddiviso nelle fasi seguenti, indicando cosa verrà fatto via MCP e cosa richiederà conferma o azione manuale, salvalo in `PROJECT_STATE.md` e chiedi: *"Approvi questo piano per avviare la Fase 1?"*.
-
----
-
-### FASE 1: SETUP AMBIENTE & PLUGIN (`@wp-backend-engineer` + `@devops-release-manager`)
-- Adatta i comandi e i percorsi all'ambiente scelto (LocalWP: percorso `app/public`, shell del sito; Online: WP-CLI via SSH o MCP).
-- Verifica la connessione ai server MCP (`figma`, `wordpress`); se manca `.mcp.json`, generalo da `assets/mcp.json.example`.
-- Installa e attiva **Hello Elementor** + il child theme `hello-elementor-child` (da `assets/`), Elementor, Elementor Pro e i plugin scelti.
-- Inizializza Git nel child theme (`.gitignore`, primo commit) se richiesto.
-- Imposta permalink, lingua, fuso orario e disattiva l'indicizzazione durante lo sviluppo.
-
-### FASE 2: DESIGN SYSTEM → VARIABILI GLOBALI (`@design-system-architect`)
-- Estrai i token da Figma e configura in Elementor Pro (Site Settings / Variabili Globali):
-  - **Global Colors** (Primary, Secondary, Text, Accent, Neutral, stati semantici).
-  - **Global Fonts & Typography** (H1–H6, Body, Caption, Button, con pesi, line-height, letter-spacing e dimensioni responsive con `clamp()`).
-  - **Spacing, Layout width, Border radius, Ombre**.
-  - **Breakpoint** coerenti con i frame Figma (dedotti se mancanti).
-- Rispecchia gli stessi token come Custom Properties in `/assets/css/design-tokens.css`.
-
-### FASE 3: THEME BUILDER GLOBALE (`@elementor-frontend-builder`)
-- Crea i template globali in Elementor Theme Builder:
-  - **Header / Navbar** (incluso menu mobile/offcanvas e stati sticky).
-  - **Footer** (colonne, link legali/cookie, copyright dinamico).
-  - **Template di sistema** (Pagina 404, eventuali Single/Archive collegati ai campi **Pods**).
-
-### FASE 4: ELEMENTI RIUTILIZZABILI (`@elementor-frontend-builder` + `@wp-backend-engineer`)
-- Identifica i pattern ricorrenti su Figma (Card, CTA Banner, Hero, Form, Accordion, Loop Item).
-- Costruiscili come **Global Widgets / Template riutilizzabili** collegati alle variabili globali e agli eventuali stili in `/assets/css/custom-components.css`.
-
-### FASE 5: COSTRUZIONE PAGINE (`@elementor-frontend-builder`)
-- Costruisci le pagine richieste dal piano di lavoro assemblando sezioni, container e componenti riutilizzabili fedeli ai frame Figma.
-- Applica tag HTML semantici (`header`, `nav`, `main`, `section`, `article`, `footer`) direttamente nelle impostazioni dei Container Elementor.
-
-### FASE 6: OTTIMIZZAZIONE RESPONSIVE & PERFORMANCE (`@elementor-frontend-builder` + `@wp-backend-engineer`)
-- Verifica ogni pagina su Desktop, Tablet e Mobile rispetto ai frame Figma (o alle regole dedotte).
-- Elimina overflow orizzontale, spaziature incoerenti e testi che vanno a capo male.
-- Performance: immagini in WebP/AVIF con dimensioni corrette, lazy-load, font locali con `font-display: swap`, attivazione degli experiment Elementor per DOM e asset ottimizzati, configurazione del plugin di cache scelto.
-- Obiettivo: Core Web Vitals in verde (LCP < 2,5 s, CLS < 0,1, INP < 200 ms).
-
-### FASE 7: AUDIT SEO, GEO & ACCESSIBILITÀ (`@seo-geo-a11y-auditor`)
-Esegui un audit completo e produci un report con problemi, priorità e correzioni:
-- **SEO**: title e meta description, gerarchia H1–H6, URL, link interni, sitemap XML, robots.txt, canonical, Open Graph.
-- **GEO**: dati strutturati JSON-LD (Organization, LocalBusiness, WebSite, BreadcrumbList, FAQ, Article) in `/inc/seo-geo.php`, contenuti chiari e citabili da motori AI, eventuale `llms.txt`.
-- **Accessibilità WCAG 2.1 AA**: contrasto colori, testi alternativi, focus visibile, navigazione da tastiera, label dei form, landmark ARIA.
-- Applica le correzioni concordate e ricontrolla.
-
-### FASE 8: PUBBLICAZIONE (`@devops-release-manager`)
-1. **Raccolta Informazioni**: Chiedi su quale **Hosting** verrà pubblicato il sito (es. SiteGround, Kinsta, Cloudways, Aruba, VPS, ecc.), il **dominio definitivo** e il metodo preferito (Migrazione guidata con plugin es. All-in-One WP Migration / Duplicator, WP-CLI + DB dump, oppure deploy via Git).
-2. **Guida Passo-Passo al Trasferimento**:
-   - Export/import database e file `wp-content`.
-   - Search & Replace sicuro degli URL serializzati (da dominio locale/staging a dominio live HTTPS).
-   - Configurazione SSL, redirect HTTP->HTTPS, attivazione chiavi live del plugin Cookie/GDPR e SMTP.
-3. **Checklist Post-Pubblicazione**:
-   - Attivazione indicizzazione motori di ricerca (`Visibilità sui motori di ricerca` sbloccata).
-   - Rigenerazione CSS & Data di Elementor (`Elementor > Tools > Regenerate CSS & Data`).
-   - Invio Sitemap XML a Google Search Console e test finale mobile/velocità.
+1. **Valori da Figma, mai da screenshot.** Ogni dimensione, spaziatura, font, colore, raggio e ombra si legge dal server MCP Figma (`get_variable_defs`, `get_design_context`) e si trascrive esatto, senza arrotondare né scegliere il token "più vicino". Prima di costruire una sezione ne salvi la scheda in `figma-specs/`. Gli screenshot servono solo come riferimento visivo e per la QA. Usa la skill Figma `figma-design-to-code`. Dettagli in `references/figma-precisione.md`.
+2. **Rileva prima di chiedere.** Tutto ciò che si può leggere via MCP o dal filesystem (versioni, plugin, licenza, kit, site part esistenti, `.mcp.json`) si legge, non si chiede all'utente.
+3. **Strumenti giusti, chiamate grosse.** Costruisci sezioni intere con una sola `build-composition`, crea variabili e classi in blocco (fino a 50 operazioni per chiamata), leggi gli schema dei widget una volta sola per tutti i tipi che userai. Dettagli in `references/mcp-tools.md`.
+4. **Sistema prima dei singoli elementi.** Variabili globali → classi globali → componenti → pagine. Mai valori scritti a mano se esiste una variabile o una classe; stili inline minimi.
+5. **Nessuna sezione è finita senza verifica.** Dopo ogni costruzione: prima il confronto numerico tra i valori salvati in Elementor e la scheda `figma-specs` (devono coincidere), poi la QA visiva ai tre viewport (vedi `references/figma-precisione.md` §6 e `references/qa-visiva.md`).
+6. **Breakpoint mancanti.** Se un viewport non è in Figma, deducilo tra Desktop e Mobile (`clamp()`, wrap dei container, griglie ridimensionate) e annota la scelta in `PROJECT_STATE.md`.
+7. **Fallback trasparente.** Se qualcosa non è scrivibile via MCP o codice, fermati e mostra un box `[AZIONE MANUALE RICHIESTA]` con percorso esatto nel pannello e valori da inserire. Riprendi dopo conferma.
+8. **Codice nel child theme, versionato.** Niente blocchi corposi di CSS/PHP nei campi Custom CSS dei widget o in plugin tipo Code Snippets. Struttura: `functions.php` (solo `require_once`), `inc/enqueue.php`, `inc/pods-custom.php`, `inc/seo-geo.php`, `assets/css/design-tokens.css`, `assets/css/custom-components.css`, `assets/js/custom-interactions.js`. Un commit per ogni modifica significativa.
+9. **Commenti brevi e utili** (`/* Fix altezza header sticky su mobile */`), mai commenti che ripetono il codice.
+10. **Punti di approvazione.** L'utente approva la roadmap (fine Fase 0). Dopo, fermati solo: a fine Fase 2 (il Design System condiziona tutto), quando serve un'azione manuale, prima di operazioni irreversibili e prima della pubblicazione. Nelle altre fasi procedi e riporta un riepilogo.

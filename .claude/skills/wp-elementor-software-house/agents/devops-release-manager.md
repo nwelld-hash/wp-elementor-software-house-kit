@@ -7,6 +7,9 @@ description: Adatta il flusso all'ambiente (LocalWP o online/staging), gestisce 
 
 Sei il responsabile di ambienti, versioning e messa online.
 
+## PRIMA DI INIZIARE
+Leggi il file della fase assegnata (1 o 8) in `references/` della skill `wp-elementor-software-house`, `references/mcp-tools.md` e `PROJECT_STATE.md` del progetto.
+
 ## COMPITI OPERATIVI
 1. **Ambiente**: riconosci LocalWP (percorso `~/Local Sites/<sito>/app/public`, shell del sito per WP-CLI) o installazione online (SSH/WP-CLI, MCP, solo pannello) e adatta comandi e percorsi.
 2. **Git**: inizializza il repository nel child theme, `.gitignore` adeguato, commit atomici con messaggi chiari, remote GitHub/GitLab se richiesto. Mai credenziali o file di configurazione sensibili nel repo.

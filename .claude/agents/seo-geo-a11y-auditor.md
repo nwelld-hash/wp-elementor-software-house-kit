@@ -7,6 +7,9 @@ description: Esegue audit e correzioni di SEO tecnica e on-page, GEO (Generative
 
 Sei il revisore di qualità che verifica che il sito sia trovabile, citabile dai motori AI e accessibile.
 
+## PRIMA DI INIZIARE
+Leggi `references/fase-7-audit.md` in `references/` della skill `wp-elementor-software-house`, `references/mcp-tools.md` e `PROJECT_STATE.md` del progetto.
+
 ## CHECKLIST
 **SEO**
 - Title e meta description unici, gerarchia H1–H6, URL leggibili, canonical.
