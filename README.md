@@ -61,9 +61,9 @@ bash .claude/skills/wp-elementor-software-house/scripts/install.sh \
 
 | Argomento | Obbligatorio | Cosa fa |
 |---|---|---|
-| `<cartella-progetto>` | sì | Copia skill e agenti in `<progetto>/.claude/` e crea `.mcp.json` se manca |
+| `<cartella-progetto>` | sì | Copia skill, agenti e comando `/workalone` in `<progetto>/.claude/`, crea `.mcp.json` se manca, unisce hook e permessi in `.claude/settings.json`, crea la configurazione delle notifiche |
 | `<root-wordpress>` | no | Cartella che contiene `wp-content` (es. `~/Local Sites/mio-sito/app/public`): copia lì il child theme |
-| `--global` | no | Installa skill e agenti anche in `~/.claude/`, disponibili in tutti i progetti |
+| `--global` | no | Installa skill, agenti e `/workalone` anche in `~/.claude/`, disponibili in tutti i progetti (gli hook di workalone restano per progetto) |
 
 Lo script non sovrascrive mai un `.mcp.json` o un child theme già presenti.
 
@@ -139,23 +139,70 @@ Quando un'impostazione non si può applicare via MCP, la skill si ferma e mostra
 
 ---
 
+## Modalità workalone
+
+Per fare il lavoro grosso senza restare davanti al terminale. Dopo la Fase 0 (e idealmente dopo l'approvazione del Design System) scrivi:
+
+```
+/workalone
+```
+
+Claude procede da solo sulla roadmap, una sezione alla volta, sempre con precisione da Figma, verifica numerica e QA visiva. Non si ferma per le domande: le mette da parte e passa all'attività successiva. Alla fine trovi tutto in **`WORKALONE_QUESTIONS.md`**: riepilogo, domande, ipotesi da confermare, valori fuori sistema, azioni manuali e operazioni da autorizzare.
+
+| Cosa fa da solo | Cosa non fa mai (lo prepara e lo lascia a te) |
+|---|---|
+| Template, componenti e pagine (le pagine già online restano in bozza) | Pubblicare documenti Elementor |
+| Codice nel child theme con commit locali | `git push`, `git reset --hard`, `rm -rf` |
+| Verifiche numeriche, QA visiva, audit | Search & replace, import del database, migrazione |
+| Ipotesi reversibili, annotate da confermare | Cancellare contenuti, plugin, temi, snippet |
+
+**Come funziona**
+
+- **Prosegue da solo**: un hook `Stop` rimanda Claude al lavoro finché ci sono attività sbloccate. Se per 3 volte non registra avanzamenti, si ferma e ti avvisa.
+- **Salva continuamente**: `PROJECT_STATE.md` e un commit dopo ogni unità. Se la sessione si interrompe, `/workalone` riparte da lì.
+- **Blocca l'irreversibile**: un hook `PreToolUse` impedisce le operazioni della tabella anche se Claude provasse a eseguirle.
+- **Ti avvisa** su Mac, Telegram e WhatsApp quando:
+  - ha finito (✅) o non può proseguire senza di te (⏸️);
+  - la sessione si è interrotta per il **limite di utilizzo** o un errore (⚠️), così sai quando riprendere;
+  - aspetta un permesso nel terminale (🔔).
+
+Per uscire prima: `/workalone stop`.
+
+**Configurazione delle notifiche** (una volta sola)
+
+`install.sh` crea `~/.config/wp-elementor-software-house/notify.env`, fuori da qualsiasi repository. Compilalo:
+
+- **Telegram**: crea un bot con [@BotFather](https://t.me/BotFather) e copia il token; scrivi un messaggio al bot; apri `https://api.telegram.org/bot<TOKEN>/getUpdates` e copia il numero `"chat":{"id":…}`.
+- **WhatsApp** (facoltativo): tramite il servizio gratuito [CallMeBot](https://www.callmebot.com/blog/free-api-whatsapp-messages/), che ti fornisce una apikey.
+
+Poi prova: `bash .claude/skills/wp-elementor-software-house/scripts/notify.sh test`
+
+**Permessi.** Per non fermarsi a ogni richiesta, `install.sh` aggiunge a `.claude/settings.json` del progetto i permessi per file, git locale, WP-CLI, strumenti di QA e server MCP del progetto. `git push` resta sempre vietato.
+
+---
+
 ## Struttura del repository
 
 ```
 .
 ├── .claude/
 │   ├── agents/                          # i 5 sub-agent
+│   ├── commands/
+│   │   └── workalone.md                 # comando /workalone
 │   └── skills/
 │       └── wp-elementor-software-house/
 │           ├── SKILL.md                 # regole e indice delle fasi
 │           ├── references/              # una guida per fase + Figma, strumenti MCP, QA visiva
 │           ├── agents/                  # copia degli agenti (per installazione)
 │           ├── assets/
+│           │   ├── workalone/           # comando, hook e permessi, modello notifiche
 │           │   ├── hello-elementor-child/
 │           │   └── mcp.json.example
 │           └── scripts/
 │               ├── install.sh
-│               └── qa-screenshots.sh    # screenshot ai tre viewport per la QA visiva
+│               ├── qa-screenshots.sh    # screenshot ai tre viewport per la QA visiva
+│               ├── workalone-*.sh       # hook della modalità workalone
+│               └── notify.sh            # notifiche Mac, Telegram, WhatsApp
 ├── hello-elementor-child/               # child theme pronto da copiare
 └── README.md
 ```

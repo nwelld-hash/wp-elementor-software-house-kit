@@ -1,0 +1,46 @@
+{
+  "permissions": {
+    "allow": [
+      "Read",
+      "Edit",
+      "Write",
+      "Glob",
+      "Grep",
+      "mcp__figma",
+      "Bash(git status *)",
+      "Bash(git diff *)",
+      "Bash(git log *)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(npx playwright *)",
+      "Bash(npx --yes playwright *)",
+      "Bash(npx lighthouse *)",
+      "Bash(npx @axe-core/cli *)",
+      "Bash(npx pa11y *)",
+      "Bash(wp *)",
+      "Bash(curl *)",
+      "Bash(mkdir *)",
+      "Bash(ls *)",
+      "Bash(bash .claude/skills/wp-elementor-software-house/scripts/*)"
+    ],
+    "deny": [
+      "Bash(git push *)"
+    ]
+  },
+  "hooks": {
+    "Stop": [
+      { "hooks": [ { "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/skills/wp-elementor-software-house/scripts/workalone-stop.sh" } ] }
+    ],
+    "StopFailure": [
+      { "matcher": "rate_limit", "hooks": [ { "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/skills/wp-elementor-software-house/scripts/workalone-failure.sh rate_limit" } ] },
+      { "matcher": "billing_error", "hooks": [ { "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/skills/wp-elementor-software-house/scripts/workalone-failure.sh billing_error" } ] },
+      { "matcher": "server_error|authentication_failed", "hooks": [ { "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/skills/wp-elementor-software-house/scripts/workalone-failure.sh errore_api" } ] }
+    ],
+    "Notification": [
+      { "matcher": "permission_prompt", "hooks": [ { "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/skills/wp-elementor-software-house/scripts/workalone-permission.sh" } ] }
+    ],
+    "PreToolUse": [
+      { "matcher": "Bash|mcp__.*", "hooks": [ { "type": "command", "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/skills/wp-elementor-software-house/scripts/workalone-guard.sh" } ] }
+    ]
+  }
+}

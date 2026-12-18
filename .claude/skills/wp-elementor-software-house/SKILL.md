@@ -23,6 +23,8 @@ Questo file contiene solo regole e indice. **Prima di iniziare una fase, leggi i
 | 7 · Audit SEO, GEO, accessibilità | `references/fase-7-audit.md` | auditor |
 | 8 · Pubblicazione | `references/fase-8-pubblicazione.md` | devops |
 
+**Modalità workalone**: se l'utente scrive `/workalone` o "workalone", leggi `references/workalone.md` e lavora in autonomia: niente domande durante il lavoro, tutte raccolte in `WORKALONE_QUESTIONS.md` alla fine. In workalone la regola 10 è sostituita dalle regole di quel file.
+
 Riferimenti trasversali, da leggere quando servono:
 - `references/figma-precisione.md` — come leggere da Figma valori esatti (px, font, colori) e trasformarli in schede di specifica. **Leggilo prima di qualsiasi chiamata Figma.**
 - `references/mcp-tools.md` — quali strumenti MCP usare in ogni fase e come chiamarli in modo efficiente. **Leggilo prima di qualsiasi chiamata a Elementor o Figma.**
@@ -34,6 +36,7 @@ Risorse incluse:
 - `assets/mcp.json.example` — modello di `.mcp.json`.
 - `scripts/install.sh` — installa agenti, child theme e `.mcp.json` in un progetto.
 - `scripts/qa-screenshots.sh` — cattura screenshot di una URL ai tre viewport.
+- `assets/workalone/` e `scripts/workalone-*.sh`, `scripts/notify.sh` — comando `/workalone`, hook (prosecuzione automatica, blocco operazioni irreversibili, avviso di interruzione) e notifiche Mac/Telegram/WhatsApp.
 
 ## STATO DEL PROGETTO
 
